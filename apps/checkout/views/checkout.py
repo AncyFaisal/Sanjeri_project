@@ -230,7 +230,7 @@ def checkout_view(request):
         'cod_disabled': cod_disabled,
         'cod_disabled_message': cod_disabled_message,
         
-        # For debugging
+        
         'price_after_offers': float(price_after_offers),
         'price_after_coupon': float(price_after_coupon),
         
@@ -242,7 +242,7 @@ def checkout_view(request):
 @login_required
 @transaction.atomic
 def place_order(request):
-    """Place order view - WITH COMPREHENSIVE DEBUGGING"""
+    
 
     # Add this right after getting calculations (around line 170-180)
     calculations = request.session.get('checkout_calculations')
@@ -263,7 +263,7 @@ def place_order(request):
 
 
     print("\n" + "="*50)
-    print("PLACE ORDER CALLED - DEBUG MODE")
+   
     print("="*50)
     
     try:

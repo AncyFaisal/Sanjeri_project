@@ -21,7 +21,7 @@ def home(request):
         except Cart.DoesNotExist:
             pass
     
-    # Get active variants for each category (like your men's page)
+    
     mens_variants = ProductVariant.objects.filter(
         is_active=True,
         stock__gt=0,
@@ -52,7 +52,7 @@ def home(request):
         gender='Unisex'
     ).select_related('product').prefetch_related('product__images')[:12]
     
-    # Get featured variants
+    
     featured_variants = ProductVariant.objects.filter(
         is_active=True,
         stock__gt=0,
@@ -253,18 +253,10 @@ def women_products(request):
         except Wishlist.DoesNotExist:
             pass
     
-    # DEBUG: Print filter parameters
-    print(f"=== DEBUG WOMEN FILTERS ===")
-    print(f"Price Range: {price_range}")
-    print(f"Fragrance Type: {fragrance_type}")
-    print(f"Occasion: {occasion}")
-    print(f"Volume: {volume}")
-    print(f"Sort By: {sort_by}")
-    print(f"Search Query: {search_query}")
     
-    # Query VARIANTS for Women
+    
     variants = ProductVariant.objects.filter(
-        gender='Female',  # Note: Your model has 'Female', not 'Women'
+        gender='Female',  
         is_active=True,
         stock__gt=0,
         product__is_active=True,
@@ -275,7 +267,7 @@ def women_products(request):
     
     print(f"Initial variants count: {variants.count()}")
     
-    # Apply search filter if query exists
+    
     if search_query:
         variants = variants.filter(
             Q(product__name__icontains=search_query) |
@@ -286,7 +278,7 @@ def women_products(request):
         )
         print(f"After search filter: {variants.count()}")
     
-    # Apply price filter - USING DISCOUNT_PRICE ONLY (same as unisex)
+    
     if price_range:
         if price_range == 'under-1000':
             variants = variants.annotate(
@@ -310,17 +302,17 @@ def women_products(request):
             ).filter(effective_price__gt=5000)
         print(f"After price filter '{price_range}': {variants.count()}")
     
-    # Apply fragrance type filter
+    
     if fragrance_type:
         variants = variants.filter(product__fragrance_type=fragrance_type)
         print(f"After fragrance filter '{fragrance_type}': {variants.count()}")
     
-    # Apply occasion filter
+    
     if occasion:
         variants = variants.filter(product__occasion=occasion)
         print(f"After occasion filter '{occasion}': {variants.count()}")
     
-    # Apply volume filter - convert string to integer
+    
     if volume:
         try:
             volume_int = int(volume)
@@ -329,16 +321,16 @@ def women_products(request):
         except ValueError:
             pass
     
-    # Apply sorting - USING DISCOUNT_PRICE FOR SORTING TOO
+    
     if sort_by == 'best-selling':
         variants = variants.filter(product__is_best_selling=True).order_by('-product__created_at')
     elif sort_by == 'price-low-high':
-        # Sort by effective price (discount_price first, then price)
+        
         variants = variants.annotate(
             effective_price=Coalesce('discount_price', 'price')
         ).order_by('effective_price')
     elif sort_by == 'price-high-low':
-        # Sort by effective price (discount_price first, then price)
+        
         variants = variants.annotate(
             effective_price=Coalesce('discount_price', 'price')
         ).order_by('-effective_price')
@@ -353,13 +345,13 @@ def women_products(request):
     else:  # featured (default)
         variants = variants.filter(product__is_featured=True).order_by('-product__created_at')
     
-    # Then for each variant, add:
+    
     for variant in variants:
         variant.product.is_in_wishlist = variant.product.id in wishlist_product_ids
 
 
     print(f"Final variants count before pagination: {variants.count()}")
-    print("=== END DEBUG ===")
+    
 
     # Get available filter options
     available_volumes = ProductVariant.objects.filter(
@@ -401,7 +393,7 @@ def women_products(request):
     if category_filter:
         variants = variants.filter(product__category__name=category_filter)
 
-    # Build wishlist_variant_ids for product card wishlist buttons
+    
     wishlist_variant_ids = []
     if request.user.is_authenticated:
         try:
@@ -440,7 +432,7 @@ def women_products(request):
 
 def unisex_products(request):
     """Unisex products view showing each variant as separate card"""
-    # Get all parameters including search
+    
 
    
     search_query = request.GET.get('q', '')
@@ -465,16 +457,8 @@ def unisex_products(request):
         except Wishlist.DoesNotExist:
             pass
     
-    # DEBUG: Print filter parameters
-    print(f"=== DEBUG UNISEX FILTERS ===")
-    print(f"Price Range: {price_range}")
-    print(f"Fragrance Type: {fragrance_type}")
-    print(f"Occasion: {occasion}")
-    print(f"Volume: {volume}")
-    print(f"Sort By: {sort_by}")
-    print(f"Search Query: {search_query}")
     
-    # Query VARIANTS for Unisex
+   
     variants = ProductVariant.objects.filter(
         gender='Unisex',  # Capital 'U' matches your model
         is_active=True,
@@ -498,7 +482,7 @@ def unisex_products(request):
         )
         print(f"After search filter: {variants.count()}")
     
-    # Apply price filter - USING DISCOUNT_PRICE ONLY
+    
     if price_range:
         if price_range == 'under-1000':
             # Use COALESCE to use discount_price if exists, otherwise price
@@ -523,17 +507,17 @@ def unisex_products(request):
             ).filter(effective_price__gt=5000)
         print(f"After price filter '{price_range}': {variants.count()}")
     
-    # Apply fragrance type filter
+    
     if fragrance_type:
         variants = variants.filter(product__fragrance_type=fragrance_type)
         print(f"After fragrance filter '{fragrance_type}': {variants.count()}")
     
-    # Apply occasion filter
+    
     if occasion:
         variants = variants.filter(product__occasion=occasion)
         print(f"After occasion filter '{occasion}': {variants.count()}")
     
-    # Apply volume filter - convert string to integer
+    
     if volume:
         try:
             volume_int = int(volume)
@@ -542,7 +526,7 @@ def unisex_products(request):
         except ValueError:
             pass
     
-    # Apply sorting - ALSO USING DISCOUNT_PRICE FOR SORTING
+    
     if sort_by == 'best-selling':
         variants = variants.filter(product__is_best_selling=True).order_by('-product__created_at')
     elif sort_by == 'price-low-high':
@@ -563,16 +547,16 @@ def unisex_products(request):
         variants = variants.order_by('product__name')
     elif sort_by == 'alphabetical-za':
         variants = variants.order_by('-product__name')
-    else:  # featured (default)
+    else:  
         variants = variants.filter(product__is_featured=True).order_by('-product__created_at')
     
-     # Then for each variant, add:
+     
     for variant in variants:
         variant.product.is_in_wishlist = variant.product.id in wishlist_product_ids
 
 
     print(f"Final variants count before pagination: {variants.count()}")
-    print("=== END DEBUG ===")
+    
 
     # Get available filter options
     available_volumes = ProductVariant.objects.filter(
@@ -802,9 +786,9 @@ def product_search(request):
     return render(request, 'search_results.html', context)
 
 def wishlist(request):
-    """Wishlist page - placeholder"""
-    # You'll need to implement wishlist functionality
-    wishlist_items = []  # Get from session or database
+    """Wishlist page """
+    
+    wishlist_items = []  
     
     context = {
         'title': 'Wishlist - Sanjeri',
@@ -815,8 +799,8 @@ def wishlist(request):
 
 def cart(request):
     """Cart page - placeholder"""
-    # You'll need to implement cart functionality
-    cart_items = []  # Get from session or database
+    
+    cart_items = []  
     total_price = sum(item.get('price', 0) * item.get('quantity', 1) for item in cart_items)
     
     context = {

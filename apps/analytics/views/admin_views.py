@@ -35,20 +35,13 @@ def admin_required(function):
             return redirect('user_login')  # Redirect to your custom login
         if not request.user.is_staff:
             messages.error(request, "You don't have permission to access this page.")
-            return redirect('homepage')  # Redirect to home page
+            return redirect('homepage')  
         return function(request, *args, **kwargs)
     return wrapper
 @login_required
 @admin_required
 def toggle_user_status(request, user_id):
-    """
-    Toggle user status between active and blocked
-    """
-    print(f"=== TOGGLE USER STATUS CALLED ===")
-    print(f"User ID: {user_id}")
-    print(f"Method: {request.method}")
-    print(f"User: {request.user}")
-    print(f"Headers: {dict(request.headers)}")
+    
     
     if request.method == 'POST':
         try:
@@ -97,36 +90,14 @@ def toggle_user_status(request, user_id):
 @login_required
 @admin_required
 def user_list(request):
-    """
-    User List Page with search, filter and pagination
-    """
-    # Get all non-staff users with calculated fields
-    # users = CustomUser.objects.filter(is_staff=False).annotate(  # Use CustomUser
-    #     total_orders=Count('order', distinct=True),
-    #     total_amount_spent=Coalesce(Sum(
-    #         Case(
-    #             When(order__payment_status='paid', then='order__total_amount'),
-    #             default=Value(0),
-    #             output_field=models.DecimalField()
-    #         )
-    #     ), 0),
-    #     last_order_date=Max('order__created_at')
-    # ).order_by('-date_joined')  # Latest users first
-
-    # Get all non-staff users
-    # users = CustomUser.objects.filter(is_staff=False).annotate(
-    #     total_orders=Value(0, output_field=IntegerField()),  # Specify output_field
-    #     total_amount_spent=Value(0, output_field=DecimalField()),  # Specify output_field
-    #     last_order_date=Value(None, output_field=DateTimeField())  # Specify output_field
-    # ).order_by('-date_joined')
-      # Get all non-staff users without annotations
+    
     users = CustomUser.objects.filter(is_staff=False).order_by('-date_joined')
 
    # Initialize forms
     search_form = UserSearchForm(request.GET or None)
     filter_form = UserFilterForm(request.GET or None)
     
-    # Initialize search_query with empty string
+    
     search_query = ""
 
    # Search functionality
@@ -159,25 +130,7 @@ def user_list(request):
         if registration_date_to:
             users = users.filter(date_joined__lte=registration_date_to)
     
-    # if total_orders:
-    #     if total_orders == '10+':
-    #         users = users.filter(total_orders__gte=10)
-    #     elif total_orders == '5-10':
-    #         users = users.filter(total_orders__range=(5, 10))
-    #     elif total_orders == '1-5':
-    #         users = users.filter(total_orders__range=(1, 5))
-    #     elif total_orders == '0':
-    #         users = users.filter(total_orders=0)
-    
-    # if total_spent:
-    #     if total_spent == '5000+':
-    #         users = users.filter(total_amount_spent__gte=5000)
-    #     elif total_spent == '1000-5000':
-    #         users = users.filter(total_amount_spent__range=(1000, 5000))
-    #     elif total_spent == '0-1000':
-    #         users = users.filter(total_amount_spent__range=(0, 1000))
-
-# Get total count before pagination
+   
     total_users_count = users.count()
 
     # Pagination
@@ -194,7 +147,6 @@ def user_list(request):
     
     return render(request, 'user_list.html', context)
 
-# sanjeri_app/views/admin_views.py
 
 @login_required
 @admin_required
@@ -204,7 +156,7 @@ def user_detail(request, user_id):
     """
     user = get_object_or_404(CustomUser, id=user_id, is_staff=False)
     
-    # Get user's wallet and transactions
+    
     try:
         wallet = user.wallet
         transactions = WalletTransaction.objects.filter(
@@ -287,12 +239,12 @@ def delete_user(request, user_id):
     
     return JsonResponse({'success': False, 'error': 'Invalid request method'})
 
-# sanjeri_app/views/admin_views.py
+
 
 @login_required
 @admin_required
 def admin_dashboard(request):
-    # Your existing code
+    
     total_users = CustomUser.objects.count()
     total_products = Product.objects.filter(is_deleted=False).count()
     total_orders = Order.objects.count()
@@ -440,7 +392,7 @@ def admin_dashboard(request):
     return render(request, 'admin_dashboard.html', context)
 
 
-# Add this AJAX endpoint for dynamic chart updates
+
 @login_required
 @admin_required
 def dashboard_chart_data(request):

@@ -12,7 +12,7 @@ from django.urls import path, include
 from django.http import HttpResponse 
 
 from apps.products.views import category_add, category_manage, category_edit, category_success, category_filter, category_delete
-from apps.products.views import *  # REMOVED product_delete
+from apps.products.views import *  
 from apps.accounts.views import *
 from apps.products.views import homeproduct
 from apps.accounts.views import *
@@ -70,11 +70,12 @@ from apps.reviews.views import add_review
 urlpatterns = [
     path("admin/", admin.site.urls),
 
-      # Redirect old underscore URL to hyphen URL
+     
     path('user_login/', RedirectView.as_view(url='/user-login/', permanent=True), name='user_login_redirect'),
-            # Admin routes
+           
+    # Admin routes
     path('dashboard/', admin_dashboard, name='admin_dashboard'),
-    # Add this to your urlpatterns in urls.py
+    
     path('dashboard/chart-data/', dashboard_chart_data, name='dashboard_chart_data'),
 
     # Add these to your urlpatterns in urls.py
@@ -108,8 +109,8 @@ urlpatterns = [
     path('products/<int:pk>/permanent-delete/', product_permanent_delete, name='product_permanent_delete'),
     path('products/trash/', product_trash, name='product_trash'),
     path('products/<int:product_pk>/variants/<int:variant_pk>/edit/', variant_edit, name='variant_edit'),
-path('products/<int:product_pk>/variants/<int:variant_pk>/soft-delete/', variant_soft_delete, name='variant_soft_delete'),
-path('products/<int:product_pk>/variants/<int:variant_pk>/restore/', variant_restore, name='variant_restore'), 
+    path('products/<int:product_pk>/variants/<int:variant_pk>/soft-delete/', variant_soft_delete, name='variant_soft_delete'),
+    path('products/<int:product_pk>/variants/<int:variant_pk>/restore/', variant_restore, name='variant_restore'), 
 
 
     # Product detail page using ID
@@ -192,7 +193,6 @@ path('products/<int:product_pk>/variants/<int:variant_pk>/restore/', variant_res
     path('orders/', order_list, name='order_list'),
     path('orders/<int:order_id>/', order_detail, name='order_detail'),
     path('orders/<int:order_id>/cancel-order/', cancel_order, name='cancel_order'),
-    # path('order-items/<int:item_id>/cancel/', cancel_order_item, name='cancel_order'),
     path('orders/<int:order_id>/return/', return_order, name='return_order'),
     path('orders/<int:order_id>/invoice/', download_invoice, name='download_invoice'),
     
@@ -208,14 +208,14 @@ path('products/<int:product_pk>/variants/<int:variant_pk>/restore/', variant_res
    
 
     # Order Management URLs
-path('order-management/', admin_order_list, name='admin_order_list'),
-path('order-management/<int:order_id>/', admin_order_detail, name='admin_order_detail'),
-path('order-management/<int:order_id>/update-status/', update_order_status, name='update_order_status'),
+    path('order-management/', admin_order_list, name='admin_order_list'),
+    path('order-management/<int:order_id>/', admin_order_detail, name='admin_order_detail'),
+    path('order-management/<int:order_id>/update-status/', update_order_status, name='update_order_status'),
 
  # Admin Return URLs
     path('order-management/<int:order_id>/approve-return/', approve_return, name='approve_return'),
     path('order-management/<int:order_id>/reject-return/', reject_return, name='reject_return'),
-  # Item return (use 'item' in the path to distinguish)
+    
 path('order-management/item/<int:item_id>/approve-return/', approve_item_return, name='approve_item_return'),
 path('order-management/item/<int:item_id>/reject-return/', reject_item_return, name='reject_item_return'), # Refund Status
     path('orders/<int:order_id>/refund-status/', refund_status, name='refund_status'),

@@ -35,15 +35,7 @@ def apply_coupon(request):
                 'message': 'Invalid coupon code'
             })
         
-        # DEBUG: Print coupon details to console
-        print(f"\n=== COUPON VALIDATION DEBUG ===")
-        print(f"Coupon: {coupon.code}")
-        print(f"Active: {coupon.active}")
-        print(f"Valid From: {coupon.valid_from}")
-        print(f"Valid To: {coupon.valid_to}")
-        print(f"Current Time: {timezone.now()}")
-        print(f"Valid From Check: {coupon.valid_from <= timezone.now()}")
-        print(f"Valid To Check: {timezone.now() <= coupon.valid_to}")
+        
         
         # MANUAL DATE CHECK (more detailed error messages)
         now = timezone.now()

@@ -14,7 +14,7 @@ def sub(value, arg):
         return round(result, 2)
     except (ValueError, TypeError):
         try:
-            # Try integer subtraction as fallback
+           
             return int(value) - int(arg)
         except (ValueError, TypeError):
             return value
@@ -24,13 +24,13 @@ def multiply(value, arg):
     """Multiply value by arg"""
     try:
         result = float(value) * float(arg)
-        # Return as integer if it's a whole number
+        
         if result.is_integer():
             return int(result)
         return round(result, 2)
     except (ValueError, TypeError):
         try:
-            # Try integer multiplication as fallback
+            
             return int(value) * int(arg)
         except (ValueError, TypeError):
             return value
@@ -42,7 +42,7 @@ def divide(value, arg):
         if float(arg) == 0:
             return 0
         result = float(value) / float(arg)
-        # Return as integer if it's a whole number
+        
         if result.is_integer():
             return int(result)
         return round(result, 2)

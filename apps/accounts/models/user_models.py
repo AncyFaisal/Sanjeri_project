@@ -56,15 +56,15 @@ class CustomUser(AbstractUser):
         Return user's profile image or default avatar if not set
         """
         try:
-            # Check if we have a valid profile image
+            
             if self.profile_image and self.profile_image.name:
-                # Try to get the URL
+                
                 return self.profile_image.url
         except (ValueError, AttributeError):
-            # If any error occurs, return default
+            
             pass
         
-        # Always return default avatar for new users or errors
+        
         return '/static/css/images/default_avatar.png'
         
     def get_full_name(self):
@@ -73,7 +73,7 @@ class CustomUser(AbstractUser):
     def __str__(self):
         return self.get_full_name() or self.username
 
-# Add this to your models.py after CustomUser model
+
 
 class Address(models.Model):
     ADDRESS_TYPE_CHOICES = [

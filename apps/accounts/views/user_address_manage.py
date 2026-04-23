@@ -43,16 +43,16 @@ def add_address(request):
             address = form.save(commit=False)
             address.user = request.user
             
-            # If setting as default or first address
+            
             if form.cleaned_data.get('is_default') or not Address.objects.filter(user=request.user).exists():
-                # Unset current default if setting new default
+                
                 if form.cleaned_data.get('is_default'):
                     Address.objects.filter(user=request.user, is_default=True).update(is_default=False)
                 address.is_default = True
                 
             address.save()
             
-            # Check if it's an AJAX request
+            
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                 return JsonResponse({
                     'success': True,
@@ -64,7 +64,7 @@ def add_address(request):
                 next_url = request.GET.get('next', 'user_address_list')
                 return redirect(next_url)
         else:
-            # Handle AJAX form errors
+            
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                 return JsonResponse({
                     'success': False,
@@ -160,9 +160,9 @@ def add_address_ajax(request):
         address = form.save(commit=False)
         address.user = request.user
         
-        # If this is the first address or user wants to set as default, set it as default
+        
         if not Address.objects.filter(user=request.user).exists() or form.cleaned_data.get('is_default'):
-            # Unset current default if setting new default
+            
             if form.cleaned_data.get('is_default'):
                 Address.objects.filter(user=request.user, is_default=True).update(is_default=False)
             address.is_default = True

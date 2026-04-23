@@ -20,11 +20,7 @@ def cart_view(request):
             'variant__product'
         ).all()
         
-        # Debug output to console
-        print(f"=== CART DEBUG ===")
-        print(f"User: {request.user.username}")
-        print(f"Cart ID: {cart.id}")
-        print(f"Cart items count: {cart_items.count()}")
+        
         
         # Create enhanced items list with offer calculations
         enhanced_items = []
@@ -101,11 +97,7 @@ def cart_view(request):
             subtotal += final_item_total
             total_discount += item_discount
             
-            # Debug print
-            print(f"Item {item.id}: {product.name}")
-            print(f"  Original: ₹{original_price} × {item.quantity} = ₹{original_item_total}")
-            print(f"  Final: ₹{final_price} × {item.quantity} = ₹{final_item_total}")
-            print(f"  Discount: ₹{item_discount}")
+           
         
         context = {
             'cart': cart,
@@ -186,9 +178,7 @@ def get_best_offer_for_product(product):
 @transaction.atomic
 def add_to_cart(request, variant_id):
     """Add product variant to cart with comprehensive validation"""
-    print(f"DEBUG: add_to_cart called for variant_id: {variant_id}")
-    print(f"DEBUG: User: {request.user.username}")
-    print(f"DEBUG: Is AJAX? {request.headers.get('x-requested-with')}")
+    
     try:
         variant = get_object_or_404(ProductVariant, id=variant_id)
         product = variant.product
@@ -423,7 +413,7 @@ def _success_response(request, message, cart, cart_item, product_name):
         'max_quantity': cart_item.max_allowed_quantity,
     }
     
-    print(f"DEBUG: _success_response data: {response_data}")
+    
     
     if request.headers.get('x-requested-with') == 'XMLHttpRequest':
         return JsonResponse(response_data)
@@ -431,24 +421,7 @@ def _success_response(request, message, cart, cart_item, product_name):
     messages.success(request, message)
     return redirect('cart')
    
-    # """Send success response"""
-    # response_data = {
-    #     'success': True,
-    #     'message': message,
-    #     'cart_total_items': cart.total_items,
-    #     'subtotal': float(cart.subtotal),
-    #     'product_name': product_name
-    # }
-    
-    # if hasattr(cart_item, 'quantity'):
-    #     response_data['item_quantity'] = cart_item.quantity
-    #     response_data['item_total'] = float(cart_item.total_price)
-    
-    # if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-    #     return JsonResponse(response_data)
-    
-    # messages.success(request, message)
-    # return redirect('cart')
+   
 
 def _success_update_response(request, message, cart_item):
     """Send success response for updates"""
@@ -486,51 +459,11 @@ def _error_response(request, message, product_id=None):
         return redirect('product_detail', product_id=product_id)
     return redirect('cart')
 
-# for debugging
-@login_required
-def cart_debug(request):
-    """Debug view to see what's in the cart"""
-    # from apps.accounts.models import Cart, CartItem
+
+        
+        
+        
     
-    try:
-        cart = Cart.objects.get(user=request.user)
-        cart_items = list(cart.items.all())
-        
-        # Prepare debug info
-        debug_data = {
-            'cart_id': cart.id,
-            'user': request.user.username,
-            'total_items': cart.total_items,
-            'subtotal': float(cart.subtotal),
-            'items_count': cart.items.count(),
-            'items': []
-        }
-        
-        for item in cart_items:
-            debug_data['items'].append({
-                'id': item.id,
-                'product_id': item.variant.product.id,
-                'product_name': item.variant.product.name,
-                'variant_id': item.variant.id,
-                'variant_price': float(item.variant.display_price),
-                'quantity': item.quantity,
-                'total_price': float(item.total_price),
-                'is_available': item.is_available,
-                'stock': item.variant.stock,
-                'variant_active': item.variant.is_active,
-                'product_active': item.variant.product.is_active,
-            })
-        
-        return render(request, 'cart_debug.html', {
-            'debug_data': debug_data,
-            'raw_items': cart_items,
-        })
-        
-    except Exception as e:
-        return render(request, 'cart_debug.html', {
-            'error': str(e),
-            'debug_data': None,
-        })
     
 @login_required
 def check_variant_in_cart(request, variant_id):

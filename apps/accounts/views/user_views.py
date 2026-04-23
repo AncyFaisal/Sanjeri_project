@@ -21,60 +21,9 @@ from django.contrib.auth.models import User
 from apps.sanjeri_models import CustomUser
 
 
-
-# GOOGLE_CLIENT_ID = "YOUR_CLEARED_CLIENT_ID"
-# GOOGLE_CLIENT_SECRET = "YOUR_CLEARED_CLIENT_SECRET"
-# REDIRECT_URI = "http://127.0.0.1:8000/google/callback/"
-# SCOPE = "openid email profile"
-
-
-# def google_login(request):
-#     """Redirect user to Google OAuth login page"""
-#     auth_url = (
-#         "https://accounts.google.com/o/oauth2/v2/auth?"
-#         f"client_id={"YOUR_CLEARED_CLIENT_ID"}&"
-#         f"redirect_uri={"http://127.0.0.1:8000/google/callback/"}&"
-#         f"response_type=code&"
-#         f"scope={SCOPE}"
-#     )
-#     return redirect(auth_url)
-
-# def google_callback(request):
-#     """Handle Google OAuth callback"""
-#     code = request.GET.get("code")
-#     if not code:
-#         messages.error(request, "Google login failed.")
-#         return redirect("user_login")
-
-#     # Exchange code for token
-#     token_url = "https://oauth2.googleapis.com/token"
-#     data = {
-#         "code": code,
-#         "client_id": "YOUR_CLEARED_CLIENT_ID",
-#         "client_secret":"YOUR_CLEARED_CLIENT_SECRET",
-#         "redirect_uri":"http://127.0.0.1:8000/google/callback/",
-#         "grant_type": "authorization_code",
-#     }
-#     r = requests.post(token_url, data=data)
-#     token_data = r.json()
-#     idinfo = id_token.verify_oauth2_token(token_data['id_token'], grequests.Request(), GOOGLE_CLIENT_ID)
-
-#     email = idinfo.get("email")
-#     name = idinfo.get("name")
-
-#     # Check if user exists or create
-#     user_model = User  # or CustomUser
-#     user, created = user_model.objects.get_or_create(username=email, defaults={"email": email, "first_name": name})
-
-#     login(request, user)
-#     messages.success(request, "Logged in successfully with Google.")
-#     return redirect("homepage")
-# ---------------------------------------------------------------------------
 User = get_user_model()
 
-# ----------------------------
-# OTP Helpers (shared)
-# ----------------------------
+
 
 def _otp_key(purpose: str, email: str) -> str:
     """Build a namespaced cache key so signup/forgot OTPs never clash."""
@@ -108,7 +57,7 @@ def generate_and_send_otp(email: str, username: str, purpose: str, ttl_seconds: 
     html_body = render_to_string(template, ctx)
 
     try:
-        # Try Resend HTTP API first (works even when SMTP ports are blocked)
+        
         import resend
         resend.api_key = settings.RESEND_API_KEY
         resend.Emails.send({
@@ -125,24 +74,6 @@ def generate_and_send_otp(email: str, username: str, purpose: str, ttl_seconds: 
         msg.send()
 
     return otp
-# def generate_and_send_otp(email: str, purpose: str, ttl_seconds: int = 120) -> int:
-#     """
-#     Generates a 6-digit OTP, stores it in cache for `ttl_seconds`, and emails it.
-#     purpose: "signup" | "forgot"
-#     """
-#     otp = secrets.randbelow(900000) + 100000  # 100000..999999
-#     key = _otp_key(purpose, email)
-#     cache.set(key, {"otp": otp, "issued_at": int(time.time())}, ttl_seconds)
-
-#     if purpose == "signup":
-#         subject = "Verify Your Email - SANJERI"
-#         body = f"Your signup OTP is {otp}. It will expire in {ttl_seconds // 60} minutes."
-#     else:
-#         subject = "Password Reset OTP - SANJERI"
-#         body = f"Your password reset OTP is {otp}. It will expire in {ttl_seconds // 60} minutes."
-
-#     send_mail(subject, body, settings.EMAIL_HOST_USER, [email])
-#     return otp
 
 def get_otp_record(email: str, purpose: str):
     return cache.get(_otp_key(purpose, email))
@@ -161,25 +92,22 @@ def user_signup(request):
     Send OTP and store form data in session as 'pending_user'.
     """
     if request.method == "POST":
-        # fname = request.POST.get("firstName")
-        # lname = request.POST.get("lastName")
+        
         username = request.POST.get("username")
         email = request.POST.get("email")
         password = request.POST.get("password")
         confirm = request.POST.get("confirmPassword")
         phone = request.POST.get("phone")
-        # address = request.POST.get("address")
-        # gender = request.POST.get("gender")
         agree = request.POST.get("agree")
 
-        # Validations
+        
         import re
 
         if not agree:
             messages.error(request, "You must agree to terms and conditions.")
             return redirect("user_signup")
 
-        # --- Username validation ---
+        
         if not username or len(username) < 3 or len(username) > 20:
             messages.error(request, "Username must be between 3 and 20 characters.")
             return redirect("user_signup")
@@ -187,7 +115,7 @@ def user_signup(request):
             messages.error(request, "Username must start with a letter and contain only letters, numbers, or underscores.")
             return redirect("user_signup")
 
-        # --- Password strength validation ---
+       
         if len(password) < 8:
             messages.error(request, "Password must be at least 8 characters long.")
             return redirect("user_signup")
@@ -204,7 +132,7 @@ def user_signup(request):
             messages.error(request, "Password must contain at least one special character (!@#$%^&* etc.).")
             return redirect("user_signup")
 
-        # --- Phone validation ---
+        
         if not phone or not re.match(r'^[6-9]\d{9}$', phone):
             messages.error(request, "Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.")
             return redirect("user_signup")
@@ -221,22 +149,19 @@ def user_signup(request):
             messages.error(request, "Email already registered.")
             return redirect("user_signup")
 
-        # Save data temporarily in session (server-side)
+        
         request.session["pending_user"] = {
-            # "first_name": fname,
-            # "last_name": lname,
+            
             "username": username,
             "email": email,
-            "password": password,  # Will be hashed only after OTP verification
+            "password": password,  
             "phone": phone,
-            # "address": address,
-            # "gender": gender,
-            "status": "active",  # ADD THIS LINE - New users are active by default
-            "wallet_balance": 0.00,  # ADD THIS LINE - Start with zero balance
+            "status": "active",  
+            "wallet_balance": 0.00,  
         }
         request.session["otp_email"] = email  # for signup OTP flow
 
-        # Send OTP
+        
         generate_and_send_otp(email,username ,purpose="signup", ttl_seconds=120)
         messages.success(request, "OTP sent to your email. Please verify.")
         return redirect("verify_signup_otp")
@@ -257,7 +182,7 @@ def verify_signup_otp(request):
     record = get_otp_record(email, "signup")
     expiry_time = None
     if record:
-        # Provide expiry timestamp to the template (UNIX seconds)
+        
         expiry_time = record["issued_at"] + 120
 
     if request.method == "POST":
@@ -273,19 +198,16 @@ def verify_signup_otp(request):
             messages.error(request, "Invalid OTP.")
             return redirect("verify_signup_otp")
 
-        # Create the user now with ALL fields including status
+        
         data = request.session.get("pending_user")
         try:
             user = CustomUser.objects.create(
-                # first_name=data["first_name"],
-                # last_name=data["last_name"],
+                
                 username=data["username"],
                 email=data["email"],
                 phone=data.get("phone"),
-                # address=data.get("address"),
-                # gender=data.get("gender"),
-                status=data.get("status", "active"),  # ADD THIS - status field
-                wallet_balance=data.get("wallet_balance", 0.00),  # ADD THIS - wallet field
+                status=data.get("status", "active"),  
+                wallet_balance=data.get("wallet_balance", 0.00), 
                 password=make_password(data["password"]),
             )
         except Exception as e:
@@ -329,20 +251,20 @@ def user_login(request):
 
         user = authenticate(request, username=username, password=password)
         if user:
-            # CHECK IF USER IS BLOCKED - CRITICAL SECURITY
+            
             if user.status == 'blocked' or not user.is_active:
                 messages.error(request, 'Your account has been blocked. Please contact administrator.')
                 return redirect("user_login")
             
             login(request, user)
             
-            # REDIRECT BASED ON USER TYPE
+            
             if user.is_staff or user.is_superuser:
-                # Admin users go to admin dashboard
+                
                 messages.success(request, f'Welcome back, Admin {user.first_name}!')
-                return redirect("admin_dashboard")  # Make sure this URL exists
+                return redirect("admin_dashboard")  
             else:
-                # Regular users go to homepage
+                
                 messages.success(request, f'Welcome back, {user.first_name}!')
                 return redirect("homepage")
                 
@@ -354,7 +276,7 @@ def user_login(request):
 
 def user_logout(request):
     logout(request)
-    # Clear old messages before adding new one
+    
     storage = messages.get_messages(request)
     for _ in storage:
         pass
@@ -392,7 +314,7 @@ def verify_reset_otp(request):
     On success: redirect to reset_password page.
     
     """
-    print("DEBUG: verify_reset_otp view called")
+    
     email = request.session.get("reset_email")
     if not email:
         messages.error(request, "Session expired. Please try again.")
@@ -417,7 +339,7 @@ def verify_reset_otp(request):
             messages.error(request, "Invalid OTP.")
             return redirect("verify_otp")
 
-        # Mark verified and proceed to reset form
+        
         request.session["reset_verified"] = True
         clear_otp(email, "forgot")
         messages.success(request, "OTP verified. You can now reset your password.")
@@ -471,7 +393,7 @@ def reset_password(request):
             messages.error(request, "User not found.")
             return redirect("forgot_password")
 
-        # Cleanup session flags
+        
         request.session.pop("reset_email", None)
         request.session.pop("reset_verified", None)
 

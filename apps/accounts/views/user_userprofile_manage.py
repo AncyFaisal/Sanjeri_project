@@ -23,13 +23,6 @@ from django.contrib.auth.models import User
 def user_profile(request):
     """Display user profile details"""
     user = request.user
-
-       # Debug: Check user's profile image status
-    print(f"User: {user.username}")
-    print(f"Profile image exists: {bool(user.profile_image)}")
-    print(f"Profile image name: {user.profile_image.name if user.profile_image else 'None'}")
-    
-
     
     context = {
         'user': user,
@@ -45,7 +38,7 @@ def edit_profile(request):
     if request.method == 'POST':
         form = UserProfileForm(request.POST, request.FILES, instance=user)
         if form.is_valid():
-            # Handle profile image upload
+            
             if 'profile_image' in request.FILES:
                 profile_image = request.FILES['profile_image']
                 fs = FileSystemStorage(location='media/profile_images/')
@@ -75,21 +68,21 @@ def change_email(request):
             new_email = form.cleaned_data['new_email']
             current_password = form.cleaned_data['current_password']
             
-            # Verify current password
+            
             if not user.check_password(current_password):
                 messages.error(request, 'Current password is incorrect.')
                 return redirect('user_change_email')
             
-            # Check if email already exists
+            
             if CustomUser.objects.filter(email=new_email).exclude(id=user.id).exists():
                 messages.error(request, 'This email is already registered.')
                 return redirect('user_change_email')
             
-            # Store email change request in session
+            
             request.session['pending_email'] = new_email
             request.session['email_change_user_id'] = user.id
             
-            # Send OTP for email verification
+            
             generate_and_send_otp(new_email, user.username, purpose="email_change", ttl_seconds=120)
             messages.success(request, 'OTP sent to your new email. Please verify.')
             return redirect('verify_email_change')
@@ -112,7 +105,7 @@ def verify_email_change(request):
         messages.error(request, 'Session expired. Please try again.')
         return redirect('change_email')
     
-    # Get OTP record
+    
     record = get_otp_record(pending_email, "email_change")
     expiry_time = None
     if record:
@@ -130,13 +123,13 @@ def verify_email_change(request):
             messages.error(request, "Invalid OTP.")
             return redirect('verify_email_change')
 
-        # Update user email
+        
         try:
             user = CustomUser.objects.get(id=user_id)
             user.email = pending_email
             user.save()
             
-            # Cleanup
+            
             clear_otp(pending_email, "email_change")
             request.session.pop('pending_email', None)
             request.session.pop('email_change_user_id', None)
@@ -178,16 +171,16 @@ def change_password(request):
             current_password = form.cleaned_data['current_password']
             new_password = form.cleaned_data['new_password']
             
-            # Verify current password
+            
             if not user.check_password(current_password):
                 messages.error(request, 'Current password is incorrect.')
                 return redirect('change_password')
             
-            # Store password change request in session
+            
             request.session['pending_password'] = new_password
             request.session['password_change_user_id'] = user.id
             
-            # Send OTP for verification
+            
             generate_and_send_otp(user.email, user.username, purpose="password_change", ttl_seconds=120)
             messages.success(request, 'OTP sent to your email. Please verify to change password.')
             return redirect('verify_password_change')
@@ -212,7 +205,7 @@ def verify_password_change(request):
     
     user = get_object_or_404(CustomUser, id=user_id)
     
-    # Get OTP record
+    
     record = get_otp_record(user.email, "password_change")
     expiry_time = None
     if record:
@@ -230,16 +223,16 @@ def verify_password_change(request):
             messages.error(request, "Invalid OTP.")
             return redirect('verify_password_change')
 
-        # Update user password
+        
         try:
             user.set_password(pending_password)
             user.save()
             
-            # Update session auth hash
+            
             from django.contrib.auth import update_session_auth_hash
             update_session_auth_hash(request, user)
             
-            # Cleanup
+           
             clear_otp(user.email, "password_change")
             request.session.pop('pending_password', None)
             request.session.pop('password_change_user_id', None)
@@ -284,7 +277,7 @@ def order_history(request):
         return render(request, 'user_order_history.html', context)
         
     except Exception as e:
-        # Fallback if there's any error
+       
         messages.error(request, 'There was an error loading your orders. Please try again.')
         print(f"Order history error: {e}")  # For debugging
         return render(request, 'user_order_history.html', {'orders': [], 'title': 'Order History - Sanjeri'})
@@ -296,7 +289,7 @@ def cancel_order(request, order_id):
         order = get_object_or_404(Order, id=order_id, user=request.user)
         
         if order.can_be_cancelled:
-            # For now, just mark as cancelled
+            
             order.status = 'cancelled'
             order.save()
             messages.success(request, f'Order #{order.order_number} has been cancelled.')

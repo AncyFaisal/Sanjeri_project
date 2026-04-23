@@ -59,7 +59,7 @@ def cancel_order_item(request, item_id):
 
     reason = request.POST.get('reason', '').strip()
 
-    # Parse cancel quantity (default to full quantity)
+    
     try:
         cancel_quantity = int(request.POST.get('cancel_quantity', order_item.quantity))
         cancel_quantity = max(1, min(cancel_quantity, order_item.quantity))
@@ -69,13 +69,13 @@ def cancel_order_item(request, item_id):
     # Get or create user's wallet
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
 
-    # Calculate refund amount for cancelled quantity
+    
     refund_amount = order_item.unit_price * cancel_quantity
 
-    # Get the order for payment status check
+    
     order = order_item.order
 
-    # Check if user paid for this order
+    
     user_paid = order.payment_status in ['completed', 'partially_paid']
 
     cancelled = order_item.cancel_item(reason, cancel_quantity)
@@ -152,18 +152,17 @@ def cancel_order(request, order_id):
     """Cancel entire order - only refund if payment was made"""
     order = get_object_or_404(Order, id=order_id, user=request.user)
     
-    # Get reason if provided (from form), but since we removed the form,
-    # reason will always be empty - that's fine
+    
     reason = request.POST.get('reason', '').strip()
 
-    # Get or create user's wallet
+    
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
     
     # Check if order was paid
     user_paid = order.payment_status in ['completed', 'success', 'partially_paid']
     
     if order.cancel_order(reason):
-        # Only show refund message if user actually paid
+        
         if user_paid:
             messages.success(request, f"Order cancelled successfully. ₹{order.refund_amount} refunded to your wallet.")
         else:

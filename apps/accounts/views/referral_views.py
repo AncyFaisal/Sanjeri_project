@@ -11,13 +11,13 @@ def referral_dashboard(request):
     """Show user's referral stats"""
     user = request.user
     
-    # Get users referred by this user
+    
     referrals = CustomUser.objects.filter(referred_by=user).order_by('-date_joined')
     
-    # Get coupons earned
+    
     coupons = ReferralCoupon.objects.filter(referrer=user).order_by('-created_at')
     
-    # Generate referral link
+    
     referral_link = request.build_absolute_uri(f"/user-signup/?ref={user.referral_code}")
     
     context = {
@@ -36,7 +36,7 @@ def my_referral_coupons(request):
     user = request.user
     coupons = ReferralCoupon.objects.filter(referrer=user).order_by('-created_at')
     
-    # Split into used and unused
+    
     unused_coupons = coupons.filter(is_used=False)
     used_coupons = coupons.filter(is_used=True)
     

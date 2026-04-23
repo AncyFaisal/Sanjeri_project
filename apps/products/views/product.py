@@ -200,11 +200,10 @@ def product_add(request):
                 return redirect("product_list")
                 
             except Exception as e:
-                print(f"DEBUG: Error creating product - {e}")
+                
                 messages.error(request, f"Error creating product: {e}")
         else:
-            print("DEBUG: Form errors:", form.errors)
-            print("DEBUG: Variant formset errors:", variant_formset.errors)
+            
             messages.error(request, "Please correct the errors below.")
     else:
         form = ProductForm()
@@ -271,11 +270,10 @@ def product_edit(request, pk):
                 return redirect('product_list')
                 
             except Exception as e:
-                print(f"DEBUG: Error updating product - {e}")
+               
                 messages.error(request, f"Error updating product: {e}")
         else:
-            print("DEBUG: Form errors:", form.errors)
-            print("DEBUG: Variant formset errors:", variant_formset.errors)
+            
             messages.error(request, "Please correct the errors below.")
     else:
         form = ProductForm(instance=product)

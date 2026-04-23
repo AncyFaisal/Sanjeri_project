@@ -11,9 +11,3 @@ class UserData(models.Model):
     def __str__(self):
         return self.name
     
-# class CustomUserAdmin(AbstractUser):
-#     is_blocked=models.BooleanField(default=False)
-
-
-#     def __str__(self):
-#         return self.username

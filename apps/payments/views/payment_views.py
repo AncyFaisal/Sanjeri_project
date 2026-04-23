@@ -20,23 +20,16 @@ client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_S
 import traceback
 import logging
 
-logger = logging.getLogger(__name__)
+
 
 @login_required
 def initiate_payment(request, order_id):
     """Initiate Razorpay payment for an existing order"""
-    print(f"🔵 INITIATE PAYMENT CALLED for order {order_id}")
-    print(f"🔵 User: {request.user.id} - {request.user.email}")
-    print(f"🔵 Request method: {request.method}")
+    
     
     try:
         order = get_object_or_404(Order, id=order_id, user=request.user)
-        print(f"🔵 Order found: #{order.order_number}")
-        print(f"🔵 Order status: {order.status}")
-        print(f"🔵 Payment status: {order.payment_status}")
-        print(f"🔵 Payment method: {order.payment_method}")
-        print(f"🔵 Amount to pay: {order.amount_to_pay}")
-        print(f"🔵 Can pay online: {order.can_pay_online}")
+        
         
         # Check if order can be paid online
         if not order.can_pay_online:
@@ -71,13 +64,13 @@ def initiate_payment(request, order_id):
                 }
             })
             
-            print(f"🔵 Razorpay order created: {razorpay_order['id']}")
+            
             
             # Update order with Razorpay order ID
             order.razorpay_order_id = razorpay_order['id']
             order.save()
             
-            # Get user phone (handle case where profile doesn't exist)
+            
             user_phone = ''
             if hasattr(request.user, 'profile') and request.user.profile:
                 user_phone = getattr(request.user.profile, 'phone', '')
@@ -166,19 +159,3 @@ def payment_details(request, order_id):
     }
     return render(request, 'payment/payment_details.html', context)
 
-
-
-# @login_required
-# def payment_failed(request, order_id):
-#     """Payment failure page"""
-#     order = get_object_or_404(Order, id=order_id, user=request.user)
-    
-#     context = {
-#         'order': order,
-#         'order_items': order.items.all(),
-#     }
-#     return render(request, 'payment/failure.html', context)
-
-
-
-# Note: verify_payment is now in checkout.py since it needs to update order status

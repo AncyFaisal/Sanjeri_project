@@ -17,7 +17,7 @@ def days_left(value):
     try:
         days_since = int(value)
         days_left = 30 - days_since
-        return max(days_left, 0)  # Don't show negative days
+        return max(days_left, 0) 
     except (ValueError, TypeError):
         return 0
 

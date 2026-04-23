@@ -16,19 +16,19 @@ def get_best_offer(product):
     now = timezone.now()
 
     try:
-        # 1. Product-specific offers
+        
         for offer in product.product_offers.filter(
             is_active=True,
             valid_from__lte=now,
             valid_to__gte=now
         ):
-            # Use a dummy price of 100 to compare relative discount strength
+            
             discount, _ = offer.calculate_discount(Decimal('100'))
             if discount > best_discount_amount:
                 best_discount_amount = discount
                 best_offer = offer
 
-        # 2. Category offers (M2M — category has category_offers reverse relation)
+        
         if product.category:
             for offer in product.category.category_offers.filter(
                 is_active=True,
